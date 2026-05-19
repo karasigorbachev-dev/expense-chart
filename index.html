@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./images/favicon-32x32.png"
+    />
+    <title>Frontend Mentor | Expenses chart component</title>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap");
+
+      :root {
+        --red: hsl(10, 79%, 65%);
+        --cyan: hsl(186, 34%, 65%);
+        --dark-brown: hsl(25, 47%, 15%);
+        --medium-brown: hsl(28, 10%, 53%);
+        --cream: hsl(26, 66%, 93%);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background-color: hsl(40, 61%, 66%);
+        padding: 2rem 1rem;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .container {
+        max-width: 540px;
+        width: 100%;
+      }
+
+      .balance-card {
+        background-color: hsl(10, 79%, 65%);
+        color: white;
+        border-radius: 20px;
+        padding: 1.8rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .balance-card .amount {
+        font-size: 2.2rem;
+        font-weight: 700;
+      }
+
+      .spending-card {
+        background-color: white;
+        border-radius: 20px;
+        padding: 2rem;
+      }
+
+      .spending-card h1 {
+        font-size: 1.5rem;
+        color: var(--dark-brown);
+        margin-bottom: 2rem;
+      }
+
+      /* Chart Container */
+      .chart {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        height: 250px;
+        gap: 15px;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid var(--cream);
+      }
+
+      .bar-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+      }
+
+      .bar {
+        width: 100%;
+        max-width: 45px;
+        background-color: var(--red);
+        border-radius: 6px;
+        transition: background-color 0.3s ease;
+        cursor: pointer;
+      }
+
+      .bar:hover {
+        background-color: hsl(10, 79%, 75%);
+      }
+
+      .bar.today {
+        background-color: var(--cyan);
+      }
+
+      .bar.today:hover {
+        background-color: hsl(186, 34%, 75%);
+      }
+
+      .amount-tooltip {
+        position: absolute;
+        top: -48px;
+        background-color: var(--dark-brown);
+        color: white;
+        font-weight: 700;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+
+      .bar-container:hover .amount-tooltip {
+        opacity: 1;
+      }
+
+      .day {
+        margin-top: 12px;
+        font-size: 0.9rem;
+        color: var(--medium-brown);
+        font-weight: 400;
+      }
+
+      .summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+
+      .total-amount {
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: var(--dark-brown);
+      }
+
+      footer {
+        margin-top: 3rem;
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--medium-brown);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="balance-card">
+        <div>
+          <h2>My balance</h2>
+          <div class="amount">$921.48</div>
+        </div>
+        <img src="./images/logo.svg" alt="logo" width="65" />
+      </div>
+
+      <div class="spending-card">
+        <h1>Spending - Last 7 days</h1>
+        <div class="chart" id="chart"></div>
+
+        <div class="summary">
+          <div>
+            <div style="color: var(--medium-brown); font-size: 0.95rem">
+              Total this month
+            </div>
+            <div class="total-amount">$478.33</div>
+          </div>
+          <div style="text-align: right">
+            <div style="font-weight: 700; color: var(--dark-brown)">+2.4%</div>
+            <div style="color: var(--medium-brown); font-size: 0.95rem">
+              from last month
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Challenge by <a href="https://www.frontendmentor.io">Frontend Mentor</a>.
+    </footer>
+
+    <script>
+      const data = [
+        { day: "mon", amount: 17.45 },
+        { day: "tue", amount: 34.91 },
+        { day: "wed", amount: 52.36 },
+        { day: "thu", amount: 31.07 },
+        { day: "fri", amount: 23.39 },
+        { day: "sat", amount: 43.28 },
+        { day: "sun", amount: 25.48 },
+      ];
+
+      const chart = document.getElementById("chart");
+      const maxAmount = Math.max(...data.map((d) => d.amount));
+
+      data.forEach((item) => {
+        const heightPercentage = Math.max((item.amount / maxAmount) * 100, 8); // minimum height
+
+        const container = document.createElement("div");
+        container.className = "bar-container";
+
+        container.innerHTML = `
+          <div class="amount-tooltip">$${item.amount}</div>
+          <div class="bar" style="height: ${heightPercentage}%"></div>
+          <div class="day">${item.day}</div>
+        `;
+
+        // Highlight current day (Wednesday)
+        if (item.day === "wed") {
+          container.querySelector(".bar").classList.add("today");
+        }
+
+        chart.appendChild(container);
+      });
+
+      console.log("✅ Chart bars loaded successfully!");
+    </script>
+  </body>
+</html>
